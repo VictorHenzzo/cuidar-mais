@@ -1,29 +1,74 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
+ * Light theme colors used in the app.
  * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
  */
 
-import { Platform } from 'react-native';
+import { Platform, TextStyle } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const primaryColor = '#13B6EC';
 
 export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+  text: '#1A3A44',
+  textSecondary: '#64748B',
+  background: '#fff',
+  primary: primaryColor,
+  icon: '#687076',
+  tabIconDefault: '#687076',
+  tabIconSelected: primaryColor,
+};
+
+/**
+ * Typography theme tokens
+ * Standardized text styles to use across the app
+ */
+export const Typography = {
+  // Large title - main branding
+  title: {
+    fontSize: 32,
+    fontWeight: '700' as TextStyle['fontWeight'],
+    lineHeight: 40,
   },
-  dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+  // Headings - section titles
+  heading: {
+    fontSize: 28,
+    fontWeight: '700' as TextStyle['fontWeight'],
+    lineHeight: 36,
+  },
+  // Subheadings
+  subheading: {
+    fontSize: 20,
+    fontWeight: '600' as TextStyle['fontWeight'],
+    lineHeight: 28,
+  },
+  // Body text - main content
+  body: {
+    fontSize: 16,
+    fontWeight: '400' as TextStyle['fontWeight'],
+    lineHeight: 24,
+  },
+  // Body semibold - emphasis
+  bodySemibold: {
+    fontSize: 16,
+    fontWeight: '600' as TextStyle['fontWeight'],
+    lineHeight: 24,
+  },
+  // Button text
+  button: {
+    fontSize: 16,
+    fontWeight: '600' as TextStyle['fontWeight'],
+    lineHeight: 20,
+  },
+  // Small text - captions, labels
+  caption: {
+    fontSize: 14,
+    fontWeight: '500' as TextStyle['fontWeight'],
+    lineHeight: 20,
+  },
+  // Extra small - metadata
+  small: {
+    fontSize: 12,
+    fontWeight: '400' as TextStyle['fontWeight'],
+    lineHeight: 16,
   },
 };
 
