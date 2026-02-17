@@ -1,4 +1,4 @@
-import { IUserRepository } from '@domain/repositories/IUserRepository';
+import { IUserRepository } from '../repositories/IUserRepository';
 
 /**
  * Sign Out Use Case

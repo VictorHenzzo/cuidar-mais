@@ -7,10 +7,13 @@
         "./*"
       ],
       "@domain/*": [
-        "./domain/*"
+        "./core/domain/*"
       ],
       "@infrastructure/*": [
-        "./infrastructure/*"
+        "./core/infrastructure/*"
+      ],
+      "@data/*": [
+        "./core/data/*"
       ],
       "@app/*": [
         "./app/*"

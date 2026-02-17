@@ -1,6 +1,5 @@
-import { UserEntity } from '@domain/entities/UserEntity';
-import { IUserRepository } from '@domain/repositories/IUserRepository';
-
+import { UserEntity } from '../entities/UserEntity';
+import { IUserRepository } from '../repositories/IUserRepository';
 
 /**
  * Sign In Use Case
