@@ -3,15 +3,11 @@
  * Centralized to avoid hard-coding and ensure consistency
  */
 export const Routes = {
-    // Auth routes (for navigation)
     AUTH_WELCOME: '/auth/welcome',
     AUTH_LOGIN: '/auth/login',
     AUTH_SIGNUP: '/auth/signup',
+    AUTH_PROFILE_SETUP: '/auth/profile-setup',
 
-    // Add more routes as you build the app
-    // HOME: '/home',
-    // MEDICINES: '/medicines',
-    // PROFILE: '/profile',
 } as const;
 
 /**
@@ -22,8 +18,5 @@ export const ScreenNames = {
     AUTH_WELCOME: 'auth/welcome',
     AUTH_LOGIN: 'auth/login',
     AUTH_SIGNUP: 'auth/signup',
+    AUTH_PROFILE_SETUP: 'auth/profile-setup',
 } as const;
-
-// Type-safe route names
-export type RouteName = typeof Routes[keyof typeof Routes];
-export type ScreenName = typeof ScreenNames[keyof typeof ScreenNames];

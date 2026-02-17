@@ -1,8 +1,3 @@
-/**
- * Light theme colors used in the app.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 import { Platform, TextStyle } from 'react-native';
 
 const primaryColor = '#13B6EC';
@@ -15,6 +10,10 @@ export const Colors = {
   icon: '#687076',
   tabIconDefault: '#687076',
   tabIconSelected: primaryColor,
+  // Form colors
+  border: '#E2E8F0',
+  error: '#EF4444',
+  disabled: '#CBD5E1',
 };
 
 /**
