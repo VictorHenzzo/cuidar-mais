@@ -1,22 +1,61 @@
 import ProfileForm from '@/components/profile-form';
 import StepIndicator from '@/components/step-indicator';
 import { Colors, Typography } from '@/constants/theme';
-import { useLocalSearchParams } from 'expo-router';
+import { ServiceLocator } from '@/core/di/ServiceLocator';
+import * as FileSystem from 'expo-file-system';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 export default function ProfileSetupScreen() {
-    const params = useLocalSearchParams();
     const [name, setName] = useState('');
     const [profileImage, setProfileImage] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
     const isFormValid = (): boolean => {
         return name.trim() !== '';
     };
 
-    const handleCompleteSetup = () => {
-        if (isFormValid()) {
-            //TODO: Handle this
+    const convertImageToBase64 = async (uri: string): Promise<string> => {
+        try {
+            const base64 = await FileSystem.readAsStringAsync(uri, {
+                encoding: 'base64',
+            });
+            return base64;
+        } catch (error) {
+            throw new Error('Falha ao processar imagem');
+        }
+    };
+
+    const handleCompleteSetup = async () => {
+        if (!isFormValid()) return;
+
+        setIsLoading(true);
+
+        try {
+            const updateProfileUseCase = ServiceLocator.getUpdateProfileUseCase();
+            const profileImageBase64 = profileImage ? await convertImageToBase64(profileImage) : undefined;
+            await updateProfileUseCase.execute(name, profileImageBase64);
+
+            Alert.alert(
+                'Sucesso!',
+                'Sua conta foi criada com sucesso.',
+                [
+                    {
+                        text: 'OK',
+                        onPress: () => {
+                            // router.replace('/home');
+                            console.log('Account created successfully');
+                        },
+                    },
+                ]
+            );
+        } catch (error: any) {
+            Alert.alert(
+                'Erro',
+                error.message || 'Falha ao atualizar perfil. Por favor, tente novamente.'
+            );
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -43,14 +82,18 @@ export default function ProfileSetupScreen() {
                 <TouchableOpacity
                     style={[
                         styles.completeButton,
-                        !isFormValid() && styles.completeButtonDisabled
+                        (!isFormValid() || isLoading) && styles.completeButtonDisabled
                     ]}
                     onPress={handleCompleteSetup}
-                    disabled={!isFormValid()}
+                    disabled={!isFormValid() || isLoading}
                 >
-                    <Text style={[Typography.button, styles.completeButtonText]}>
-                        Completar Configuração
-                    </Text>
+                    {isLoading ? (
+                        <ActivityIndicator color={Colors.background} />
+                    ) : (
+                        <Text style={[Typography.button, styles.completeButtonText]}>
+                            Completar Configuração
+                        </Text>
+                    )}
                 </TouchableOpacity>
             </ScrollView>
         </KeyboardAvoidingView>

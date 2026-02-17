@@ -1,10 +1,11 @@
 import StepIndicator from '@/components/step-indicator';
 import { Routes } from '@/constants/routes';
 import { Colors, Typography } from '@/constants/theme';
+import { ServiceLocator } from '@/core/di/ServiceLocator';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export default function SignUpScreen() {
     const router = useRouter();
@@ -12,6 +13,7 @@ export default function SignUpScreen() {
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [emailError, setEmailError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
     const validateEmail = (email: string): boolean => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,12 +37,25 @@ export default function SignUpScreen() {
         );
     };
 
-    const handleNext = () => {
-        if (isFormValid()) {
+    const handleNext = async () => {
+        if (!isFormValid()) return;
+
+        setIsLoading(true);
+
+        try {
+            const signUpUseCase = ServiceLocator.getSignUpUseCase();
+            await signUpUseCase.execute(email, password);
             router.push({
                 pathname: Routes.AUTH_PROFILE_SETUP,
                 params: { email, password }
             });
+        } catch (error: any) {
+            Alert.alert(
+                'Erro',
+                error.message || 'Falha ao criar conta. Por favor, tente novamente.'
+            );
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -119,13 +134,19 @@ export default function SignUpScreen() {
                 <TouchableOpacity
                     style={[
                         styles.nextButton,
-                        !isFormValid() && styles.nextButtonDisabled
+                        (!isFormValid() || isLoading) && styles.nextButtonDisabled
                     ]}
                     onPress={handleNext}
-                    disabled={!isFormValid()}
+                    disabled={!isFormValid() || isLoading}
                 >
-                    <Text style={[Typography.button, styles.nextButtonText]}>Próximo</Text>
-                    <MaterialIcons name="arrow-forward" size={24} color={Colors.background} />
+                    {isLoading ? (
+                        <ActivityIndicator color={Colors.background} />
+                    ) : (
+                        <>
+                            <Text style={[Typography.button, styles.nextButtonText]}>Próximo</Text>
+                            <MaterialIcons name="arrow-forward" size={24} color={Colors.background} />
+                        </>
+                    )}
                 </TouchableOpacity>
                 <View style={styles.signInContainer}>
                     <Text style={[Typography.body, styles.signInText]}>
