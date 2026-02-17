@@ -3,6 +3,7 @@ import { IUserRepository } from '@domain/repositories/IUserRepository';
 import { SignInUseCase } from '@domain/usecases/SignInUseCase';
 import { SignOutUseCase } from '@domain/usecases/SignOutUseCase';
 import { SignUpUseCase } from '@domain/usecases/SignUpUseCase';
+import { UpdateProfileUseCase } from '@domain/usecases/UpdateProfileUseCase';
 
 /**
  * Service Locator
@@ -13,9 +14,6 @@ import { SignUpUseCase } from '@domain/usecases/SignUpUseCase';
 export class ServiceLocator {
     private static userRepository: IUserRepository;
 
-    /**
-     * Get or create the user repository singleton
-     */
     private static getUserRepository(): IUserRepository {
         if (!this.userRepository) {
             this.userRepository = new FirebaseUserRepository();
@@ -23,24 +21,19 @@ export class ServiceLocator {
         return this.userRepository;
     }
 
-    /**
-     * Factory method to create SignUpUseCase
-     */
     static getSignUpUseCase(): SignUpUseCase {
         return new SignUpUseCase(this.getUserRepository());
     }
 
-    /**
-     * Factory method to create SignInUseCase
-     */
     static getSignInUseCase(): SignInUseCase {
         return new SignInUseCase(this.getUserRepository());
     }
 
-    /**
-     * Factory method to create SignOutUseCase
-     */
     static getSignOutUseCase(): SignOutUseCase {
         return new SignOutUseCase(this.getUserRepository());
+    }
+
+    static getUpdateProfileUseCase(): UpdateProfileUseCase {
+        return new UpdateProfileUseCase(this.getUserRepository());
     }
 }
