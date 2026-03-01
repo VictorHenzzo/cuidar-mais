@@ -31,6 +31,19 @@ export default function TabsLayout() {
                     ),
                 }}
             />
+            <Tabs.Screen
+                name="medicines"
+                options={{
+                    title: 'Medicamentos',
+                    tabBarIcon: ({ color, focused }) => (
+                        <TabBarIcon
+                            name="cabinet"
+                            color={color}
+                            focused={focused}
+                        />
+                    ),
+                }}
+            />
         </Tabs>
     );
 }
