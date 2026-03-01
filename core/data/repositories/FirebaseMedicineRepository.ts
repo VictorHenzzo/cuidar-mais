@@ -115,9 +115,11 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
                     data.id,
                     data.userId,
                     data.name,
-                    (data.scheduledTimes || []).map((time: any) =>
-                        time instanceof Date ? time : new Date(time)
-                    ),
+                    (data.scheduledTimes || []).map((time: any) => {
+                        if (time instanceof Date) return time;
+                        if (time && typeof time.toDate === 'function') return time.toDate();
+                        return new Date(time);
+                    }),
                     data.isActive !== false,
                     data.createdAt,
                 );
@@ -148,9 +150,11 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
                             data.id,
                             data.userId,
                             data.name,
-                            (data.scheduledTimes || []).map((time: any) =>
-                                time instanceof Date ? time : new Date(time)
-                            ),
+                            (data.scheduledTimes || []).map((time: any) => {
+                                if (time instanceof Date) return time;
+                                if (time && typeof time.toDate === 'function') return time.toDate();
+                                return new Date(time);
+                            }),
                             data.isActive !== false,
                             data.createdAt instanceof Date ? data.createdAt : new Date(data.createdAt || Date.now())
                         );
