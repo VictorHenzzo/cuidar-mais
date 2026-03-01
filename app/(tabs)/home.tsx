@@ -101,7 +101,7 @@ export default function HomeScreen() {
         );
     };
 
-    const shouldShowButton = (scheduledTime: Date): boolean => {
+    const elegibleToTakeMedicine = (scheduledTime: Date): boolean => {
         const now = new Date();
         const tenMinutesFromNow = new Date(now.getTime() + 10 * 60 * 1000);
         return scheduledTime.getTime() <= tenMinutesFromNow.getTime();
@@ -152,7 +152,7 @@ export default function HomeScreen() {
                 if (dose.doseStatus === DoseStatus.TAKEN) {
                     taken.push(item);
                 } else {
-                    item.enabled = shouldShowButton(dose.scheduledTime);
+                    item.enabled = elegibleToTakeMedicine(dose.scheduledTime);
                     pending.push(item);
                 }
             });
