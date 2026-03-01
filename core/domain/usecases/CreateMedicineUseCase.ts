@@ -1,10 +1,16 @@
 import { MedicineEntity } from '@/core/domain/entities/MedicineEntity';
+import { IDailyDoseScheduleRepository } from '@domain/repositories/IDailyDoseScheduleRepository';
 import { IMedicineRepository } from '@domain/repositories/IMedicineRepository';
 
 export class CreateMedicineUseCase {
-    constructor(private repository: IMedicineRepository) { }
+    constructor(
+        private repository: IMedicineRepository,
+        private dailyDoseScheduleRepository: IDailyDoseScheduleRepository
+    ) { }
 
     async execute(name: string, scheduledTimes: Date[]): Promise<MedicineEntity> {
-        return this.repository.create(name, scheduledTimes);
+        const medicine = await this.repository.create(name, scheduledTimes);
+        await this.dailyDoseScheduleRepository.addMedicineToTodaySchedule(medicine);
+        return medicine;
     }
 }
