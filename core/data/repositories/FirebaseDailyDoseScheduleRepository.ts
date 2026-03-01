@@ -22,6 +22,10 @@ export class FirebaseDailyDoseScheduleRepository implements IDailyDoseScheduleRe
         return user.uid;
     }
 
+    private generateId(): string {
+        return doc(collection(this.firestore, this.collectionName)).id;
+    }
+
     private builFindScheduleQueryForToday(userId: string, date: Date): Query<DocumentData, DocumentData> {
         return query(
             collection(this.firestore, this.collectionName),
@@ -45,7 +49,7 @@ export class FirebaseDailyDoseScheduleRepository implements IDailyDoseScheduleRe
                 );
 
                 return new Dose(
-                    crypto.randomUUID(),
+                    this.generateId(),
                     userId,
                     medicine.id,
                     todayScheduledTime,
@@ -74,7 +78,7 @@ export class FirebaseDailyDoseScheduleRepository implements IDailyDoseScheduleRe
             return new MedicineWithDoses(medicine.id, doses);
         });
 
-        const scheduleId = crypto.randomUUID();
+        const scheduleId = this.generateId();
         const schedule = new DailyDoseScheduleEntity(scheduleId, userId, todayStart, medicineDoses);
 
         await setDoc(doc(this.firestore, this.collectionName, scheduleId), schedule.toFirestoreMap());
@@ -93,7 +97,7 @@ export class FirebaseDailyDoseScheduleRepository implements IDailyDoseScheduleRe
 
         const scheduleSnapshot = await getDocs(scheduleQuery);
         if (scheduleSnapshot.empty) {
-            throw new Error('Today schedule not found');
+            return;
         }
 
         const scheduleDoc = scheduleSnapshot.docs[0];

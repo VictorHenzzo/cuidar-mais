@@ -16,10 +16,14 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
         return user.uid;
     }
 
+    private generateId(): string {
+        return doc(collection(this.firestore, this.collectionName)).id;
+    }
+
     async create(name: string, scheduledTimes: Date[]): Promise<MedicineEntity> {
         const userId = this.getCurrentUserId();
         try {
-            const medicineId = crypto.randomUUID();
+            const medicineId = this.generateId();
             const medicineDocRef = doc(this.firestore, this.collectionName, medicineId);
             const createdAt = new Date();
             await setDoc(medicineDocRef, {
