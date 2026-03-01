@@ -240,7 +240,7 @@ export default function HomeScreen() {
                             <Ionicons
                                 name={section.type === ScheduleSectionType.PENDING ? 'time-outline' : 'checkmark-circle-outline'}
                                 size={24}
-                                color={Colors.primary}
+                                color={section.type === ScheduleSectionType.PENDING ? Colors.primary : '#10B981'}
                                 style={styles.sectionIcon}
                             />
                             <Text style={styles.sectionHeader}>{section.title}</Text>
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     sectionHeader: {
         ...Typography.heading,
         color: Colors.text,
-        fontSize: 18,
+        fontSize: 25,
     },
     sectionCount: {
         backgroundColor: '#E0F7FF',
