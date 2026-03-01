@@ -3,9 +3,11 @@ import Header from '@/components/home/Header';
 import PendingCard from '@/components/home/PendingCard';
 import TakenCard from '@/components/home/TakenCard';
 import { Colors, Typography } from '@/constants/theme';
+import { MedicineEntity } from '@/core/domain/entities/MedicineEntity';
 import { ServiceLocator } from '@/core/service_locator/ServiceLocator';
-import { DailyDoseScheduleEntity, DoseStatus, MedicineWithDoses } from '@domain/entities/DailyDoseScheduleEntity';
+import { DailyDoseScheduleEntity, Dose, DoseStatus } from '@domain/entities/DailyDoseScheduleEntity';
 import { UserEntity } from '@domain/entities/UserEntity';
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
@@ -17,18 +19,29 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+enum ScheduleSectionType {
+    PENDING = 'pending',
+    TAKEN = 'taken',
+}
+
+interface ScheduleItem {
+    id: string;
+    medicineName: string;
+    dose: Dose;
+    enabled: boolean;
+}
+
 interface ScheduleSection {
+    type: ScheduleSectionType;
     title: string;
-    data: Array<{
-        id: string;
-        medicineName: string;
-        medicine: MedicineWithDoses;
-    }>;
+    data: ScheduleItem[];
+    count: number;
 }
 
 export default function HomeScreen() {
     const [user, setUser] = useState<UserEntity | null>(null);
     const [schedule, setSchedule] = useState<DailyDoseScheduleEntity | null>(null);
+    const [medicines, setMedicines] = useState<MedicineEntity[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -64,6 +77,22 @@ export default function HomeScreen() {
         };
     }, []);
 
+    useEffect(() => {
+        const watchUseCase = ServiceLocator.getWatchActiveMedicinesUseCase();
+        const unsubscribe = watchUseCase.execute(
+            (activeMedicines) => {
+                setMedicines(activeMedicines);
+            },
+            (error) => {
+                console.error('Failed to watch medicines:', error);
+            }
+        );
+
+        return () => {
+            unsubscribe();
+        };
+    }, []);
+
     const showWatchScheduleErrorMessage = (message: string) => {
         Alert.alert(
             'Erro',
@@ -72,44 +101,90 @@ export default function HomeScreen() {
         );
     };
 
+    const shouldShowButton = (scheduledTime: Date): boolean => {
+        const now = new Date();
+        const tenMinutesFromNow = new Date(now.getTime() + 10 * 60 * 1000);
+        return scheduledTime.getTime() <= tenMinutesFromNow.getTime();
+    };
+
+    const handleTakeNow = async (dose: Dose) => {
+        if (!schedule) {
+            Alert.alert('Erro', 'Falha ao carregar o agendamento.');
+            return;
+        }
+
+        try {
+            const useCase = ServiceLocator.getMarkDoseAsTakenUseCase();
+            await useCase.execute(schedule.id, dose.medicineId, dose.id);
+        } catch (error) {
+            Alert.alert(
+                'Erro',
+                'Falha ao salvar que o médicamento foi ingerido.'
+            );
+            console.error('Error marking dose as taken:', error);
+        }
+    };
+
     const buildSections = (): ScheduleSection[] => {
         if (!schedule || schedule.medicineDoses.length === 0) {
             return [];
         }
 
-        const pending: ScheduleSection['data'] = [];
-        const taken: ScheduleSection['data'] = [];
+        const medicineMap = new Map(medicines.map((med) => [med.id, med]));
 
-        // TODO: Finish
+        const pending: ScheduleItem[] = [];
+        const taken: ScheduleItem[] = [];
+
         schedule.medicineDoses.forEach((medicineWithDoses) => {
+            const medicine = medicineMap.get(medicineWithDoses.medicineId);
+            if (!medicine) {
+                return;
+            }
+
             medicineWithDoses.doses.forEach((dose) => {
-                const item = {
+                const item: ScheduleItem = {
                     id: dose.id,
-                    medicineName: medicineWithDoses.medicineId,
-                    medicine: medicineWithDoses,
+                    medicineName: medicine.name,
+                    dose,
+                    enabled: false,
                 };
 
                 if (dose.doseStatus === DoseStatus.TAKEN) {
                     taken.push(item);
                 } else {
+                    item.enabled = shouldShowButton(dose.scheduledTime);
                     pending.push(item);
                 }
             });
+        });
+
+
+        pending.sort((a, b) => a.dose.scheduledTime.getTime() - b.dose.scheduledTime.getTime());
+
+
+        taken.sort((a, b) => {
+            const timeA = a.dose.takenAt?.getTime() ?? 0;
+            const timeB = b.dose.takenAt?.getTime() ?? 0;
+            return timeB - timeA;
         });
 
         const sections: ScheduleSection[] = [];
 
         if (pending.length > 0) {
             sections.push({
+                type: ScheduleSectionType.PENDING,
                 title: 'Pendentes',
                 data: pending,
+                count: pending.length,
             });
         }
 
         if (taken.length > 0) {
             sections.push({
+                type: ScheduleSectionType.TAKEN,
                 title: 'Tomados Hoje',
                 data: taken,
+                count: taken.length,
             });
         }
 
@@ -145,20 +220,37 @@ export default function HomeScreen() {
                 sections={sections}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item, section }) => (
-                    section.title === 'Pendentes' ? (
+                    section.type === ScheduleSectionType.PENDING ? (
                         <PendingCard
                             medicineName={item.medicineName}
-                            dose={item.medicine.doses[0]}
+                            dose={item.dose}
+                            enabled={item.enabled}
+                            onTakeNow={() => handleTakeNow(item.dose)}
                         />
                     ) : (
                         <TakenCard
                             medicineName={item.medicineName}
-                            dose={item.medicine.doses[0]}
+                            dose={item.dose}
                         />
                     )
                 )}
-                renderSectionHeader={({ section: { title } }) => (
-                    <Text style={styles.sectionHeader}>{title}</Text>
+                renderSectionHeader={({ section }) => (
+                    <View style={styles.sectionHeaderContainer}>
+                        <View style={styles.sectionHeaderLeft}>
+                            <Ionicons
+                                name={section.type === ScheduleSectionType.PENDING ? 'time-outline' : 'checkmark-circle-outline'}
+                                size={24}
+                                color={Colors.primary}
+                                style={styles.sectionIcon}
+                            />
+                            <Text style={styles.sectionHeader}>{section.title}</Text>
+                        </View>
+                        {section.type === ScheduleSectionType.PENDING && (
+                            <View style={styles.sectionCount}>
+                                <Text style={styles.sectionCountText}>{section.count} pendentes</Text>
+                            </View>
+                        )}
+                    </View>
                 )}
                 contentContainerStyle={styles.listContent}
                 ListHeaderComponent={
@@ -194,10 +286,34 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 16,
     },
-    sectionHeader: {
-        ...Typography.bodySemibold,
-        color: Colors.text,
-        marginTop: 20,
+    sectionHeaderContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 24,
         marginBottom: 12,
+    },
+    sectionHeaderLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    sectionIcon: {
+        marginRight: 8,
+    },
+    sectionHeader: {
+        ...Typography.heading,
+        color: Colors.text,
+        fontSize: 18,
+    },
+    sectionCount: {
+        backgroundColor: '#E0F7FF',
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 6,
+    },
+    sectionCountText: {
+        ...Typography.caption,
+        color: Colors.primary,
+        fontWeight: 'bold',
     },
 });
