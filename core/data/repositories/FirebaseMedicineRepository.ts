@@ -21,13 +21,14 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
         try {
             const medicineId = crypto.randomUUID();
             const medicineDocRef = doc(this.firestore, this.collectionName, medicineId);
+            const createdAt = new Date();
             await setDoc(medicineDocRef, {
                 id: medicineId,
                 userId,
                 name,
                 scheduledTimes,
                 isActive: true,
-                createdAt: new Date(),
+                createdAt,
             });
 
             return new MedicineEntity(
@@ -35,7 +36,8 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
                 userId,
                 name,
                 scheduledTimes,
-                true
+                true,
+                createdAt
             );
         } catch (error) {
             throw error instanceof Error ? error : new Error('Failed to create medication');
@@ -112,7 +114,8 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
                     (data.scheduledTimes || []).map((time: any) =>
                         time instanceof Date ? time : new Date(time)
                     ),
-                    data.isActive !== false
+                    data.isActive !== false,
+                    data.createdAt,
                 );
             });
         } catch (error) {
@@ -144,7 +147,8 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
                             (data.scheduledTimes || []).map((time: any) =>
                                 time instanceof Date ? time : new Date(time)
                             ),
-                            data.isActive !== false
+                            data.isActive !== false,
+                            data.createdAt instanceof Date ? data.createdAt : new Date(data.createdAt || Date.now())
                         );
                     });
                     onSuccess(medications);

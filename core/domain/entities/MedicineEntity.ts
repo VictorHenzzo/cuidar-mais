@@ -5,5 +5,6 @@ export class MedicineEntity {
         readonly name: string,
         readonly scheduledTimes: Date[],
         readonly isActive: boolean = true,
+        readonly createdAt: Date = new Date(),
     ) { }
 }
