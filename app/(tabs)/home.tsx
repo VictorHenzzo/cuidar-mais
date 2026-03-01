@@ -15,6 +15,7 @@ import {
     Text,
     View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface ScheduleSection {
     title: string;
@@ -117,27 +118,29 @@ export default function HomeScreen() {
 
     if (loading) {
         return (
-            <View style={styles.centerContainer}>
-                <ActivityIndicator size="large" color={Colors.primary} />
-            </View>
+            <SafeAreaView style={styles.safeContainer} edges={['top']}>
+                <View style={styles.centerContainer}>
+                    <ActivityIndicator size="large" color={Colors.primary} />
+                </View>
+            </SafeAreaView>
         );
     }
 
     if (!schedule || schedule.medicineDoses.length === 0) {
         return (
-            <View style={styles.container}>
+            <SafeAreaView style={styles.safeContainer} edges={['top']}>
                 <View style={styles.content}>
                     <Header user={user} />
                     <EmptyState />
                 </View>
-            </View>
+            </SafeAreaView>
         );
     }
 
     const sections = buildSections();
 
     return (
-        <View style={styles.container}>
+        <SafeAreaView style={styles.safeContainer} edges={['top']}>
             <SectionList
                 sections={sections}
                 keyExtractor={(item) => item.id}
@@ -163,11 +166,15 @@ export default function HomeScreen() {
                 }
                 scrollEnabled
             />
-        </View>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    safeContainer: {
+        flex: 1,
+        backgroundColor: Colors.background,
+    },
     container: {
         flex: 1,
         backgroundColor: Colors.background,
