@@ -3,7 +3,6 @@ import StepIndicator from '@/components/step-indicator';
 import { Routes } from '@/constants/routes';
 import { Colors, Typography } from '@/constants/theme';
 import { ServiceLocator } from '@/core/service_locator/ServiceLocator';
-import * as FileSystem from 'expo-file-system';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
@@ -18,17 +17,6 @@ export default function ProfileSetupScreen() {
         return name.trim() !== '';
     };
 
-    const convertImageToBase64 = async (uri: string): Promise<string> => {
-        try {
-            const base64 = await FileSystem.readAsStringAsync(uri, {
-                encoding: 'base64',
-            });
-            return base64;
-        } catch (error) {
-            throw new Error('Falha ao processar imagem');
-        }
-    };
-
     const handleCompleteSetup = async () => {
         if (!isFormValid()) return;
 
@@ -36,8 +24,13 @@ export default function ProfileSetupScreen() {
 
         try {
             const updateProfileUseCase = ServiceLocator.getUpdateProfileUseCase();
-            const profileImageBase64 = profileImage ? await convertImageToBase64(profileImage) : undefined;
-            await updateProfileUseCase.execute(name, profileImageBase64);
+
+            let newImage: string | undefined;
+            if (profileImage) {
+                newImage = profileImage;
+            }
+
+            await updateProfileUseCase.execute(name, newImage);
             router.replace(Routes.HOME);
         } catch (error: any) {
             Alert.alert(
@@ -67,7 +60,9 @@ export default function ProfileSetupScreen() {
                     name={name}
                     profileImage={profileImage}
                     onNameChange={setName}
-                    onImageChange={setProfileImage}
+                    onImageChange={(image) => {
+                        setProfileImage(image);
+                    }}
                 />
                 <TouchableOpacity
                     style={[
