@@ -1,7 +1,7 @@
 import ProfileForm from '@/components/profile-form';
 import StepIndicator from '@/components/step-indicator';
 import { Colors, Typography } from '@/constants/theme';
-import { ServiceLocator } from '@/core/di/ServiceLocator';
+import { ServiceLocator } from '@/core/service_locator/ServiceLocator';
 import * as FileSystem from 'expo-file-system';
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';

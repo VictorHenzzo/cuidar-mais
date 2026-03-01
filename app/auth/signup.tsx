@@ -1,7 +1,7 @@
 import StepIndicator from '@/components/step-indicator';
 import { Routes } from '@/constants/routes';
 import { Colors, Typography } from '@/constants/theme';
-import { ServiceLocator } from '@/core/di/ServiceLocator';
+import { ServiceLocator } from '@/core/service_locator/ServiceLocator';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
