@@ -44,6 +44,19 @@ export default function TabsLayout() {
                     ),
                 }}
             />
+            <Tabs.Screen
+                name="profile"
+                options={{
+                    title: 'Perfil',
+                    tabBarIcon: ({ color, focused }) => (
+                        <TabBarIcon
+                            name="profile"
+                            color={color}
+                            focused={focused}
+                        />
+                    ),
+                }}
+            />
         </Tabs>
     );
 }
@@ -57,9 +70,8 @@ interface TabBarIconProps {
 function TabBarIcon({ name, color, focused }: TabBarIconProps) {
     const icons: { [key: string]: { filled: string; outline: string } } = {
         calendar: { filled: '📅', outline: '📆' },
-        history: { filled: '📋', outline: '📋' },
         cabinet: { filled: '💊', outline: '💊' },
-        settings: { filled: '⚙️', outline: '⚙️' },
+        profile: { filled: '👤', outline: '👤' },
     };
 
     const icon = icons[name];
