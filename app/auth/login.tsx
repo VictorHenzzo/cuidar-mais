@@ -55,6 +55,7 @@ export default function LoginScreen() {
         try {
             const signInUseCase = ServiceLocator.getSignInUseCase();
             await signInUseCase.execute(email, password);
+            router.replace(Routes.HOME);
         } catch (error: any) {
             const errorMessage = getErrorMessage(error);
             console.error('Login error:', error);

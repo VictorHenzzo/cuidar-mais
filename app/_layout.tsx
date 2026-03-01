@@ -3,39 +3,37 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
-import { ScreenNames } from '@/constants/routes';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  initialRouteName: ScreenNames.AUTH_WELCOME,
-};
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <ThemeProvider value={DefaultTheme}>
       <Stack>
         <Stack.Screen
-          name={ScreenNames.AUTH_WELCOME}
+          name='auth/welcome'
           options={{
             headerShown: false,
           }}
         />
         <Stack.Screen
-          name={ScreenNames.AUTH_LOGIN}
+          name='auth/login'
           options={{
             headerShown: false,
           }}
         />
         <Stack.Screen
-          name={ScreenNames.AUTH_SIGNUP}
+          name='auth/signup'
           options={{
             headerShown: false,
           }}
         />
         <Stack.Screen
-          name={ScreenNames.AUTH_PROFILE_SETUP}
+          name='auth/profile-setup'
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="(tabs)"
           options={{
             headerShown: false,
           }}

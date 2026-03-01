@@ -1,12 +1,15 @@
 import ProfileForm from '@/components/profile-form';
 import StepIndicator from '@/components/step-indicator';
+import { Routes } from '@/constants/routes';
 import { Colors, Typography } from '@/constants/theme';
 import { ServiceLocator } from '@/core/service_locator/ServiceLocator';
 import * as FileSystem from 'expo-file-system';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 export default function ProfileSetupScreen() {
+    const router = useRouter();
     const [name, setName] = useState('');
     const [profileImage, setProfileImage] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -35,24 +38,11 @@ export default function ProfileSetupScreen() {
             const updateProfileUseCase = ServiceLocator.getUpdateProfileUseCase();
             const profileImageBase64 = profileImage ? await convertImageToBase64(profileImage) : undefined;
             await updateProfileUseCase.execute(name, profileImageBase64);
-
-            Alert.alert(
-                'Sucesso!',
-                'Sua conta foi criada com sucesso.',
-                [
-                    {
-                        text: 'OK',
-                        onPress: () => {
-                            // router.replace('/home');
-                            console.log('Account created successfully');
-                        },
-                    },
-                ]
-            );
+            router.replace(Routes.HOME);
         } catch (error: any) {
             Alert.alert(
                 'Erro',
-                error.message || 'Falha ao atualizar perfil. Por favor, tente novamente.'
+                'Falha ao atualizar perfil. Por favor, tente novamente.'
             );
         } finally {
             setIsLoading(false);

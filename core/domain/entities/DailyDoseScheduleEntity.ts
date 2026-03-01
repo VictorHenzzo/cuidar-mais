@@ -2,8 +2,7 @@ import { Timestamp } from 'firebase/firestore';
 
 export enum DoseStatus {
     PENDING,
-    TAKEN,
-    UPCOMING
+    TAKEN
 }
 
 export class Dose {
