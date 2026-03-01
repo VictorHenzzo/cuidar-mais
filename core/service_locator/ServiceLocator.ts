@@ -13,6 +13,7 @@ import { SignInUseCase } from '@domain/usecases/SignInUseCase';
 import { SignOutUseCase } from '@domain/usecases/SignOutUseCase';
 import { SignUpUseCase } from '@domain/usecases/SignUpUseCase';
 import { UpdateProfileUseCase } from '@domain/usecases/UpdateProfileUseCase';
+import { WatchActiveMedicinesUseCase } from '@domain/usecases/WatchActiveMedicinesUseCase';
 import { WatchTodayScheduleUseCase } from '@domain/usecases/WatchTodayScheduleUseCase';
 
 export class ServiceLocator {
@@ -85,5 +86,9 @@ export class ServiceLocator {
     // Schedule use cases
     static getWatchTodayScheduleUseCase(): WatchTodayScheduleUseCase {
         return new WatchTodayScheduleUseCase(this.getDailyDoseScheduleRepository());
+    }
+
+    static getWatchActiveMedicinesUseCase(): WatchActiveMedicinesUseCase {
+        return new WatchActiveMedicinesUseCase(this.getMedicineRepository());
     }
 }
