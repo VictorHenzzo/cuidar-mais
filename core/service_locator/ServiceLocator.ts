@@ -8,6 +8,7 @@ import { CreateMedicineUseCase } from '@domain/usecases/CreateMedicineUseCase';
 import { DisableMedicineUseCase } from '@domain/usecases/DisableMedicineUseCase';
 import { EditMedicineUseCase } from '@domain/usecases/EditMedicineUseCase';
 import { FetchActiveMedicinesUseCase } from '@domain/usecases/FetchActiveMedicinesUseCase';
+import { GetCurrentUserUseCase } from '@domain/usecases/GetCurrentUserUseCase';
 import { SignInUseCase } from '@domain/usecases/SignInUseCase';
 import { SignOutUseCase } from '@domain/usecases/SignOutUseCase';
 import { SignUpUseCase } from '@domain/usecases/SignUpUseCase';
@@ -55,6 +56,10 @@ export class ServiceLocator {
 
     static getUpdateProfileUseCase(): UpdateProfileUseCase {
         return new UpdateProfileUseCase(this.getUserRepository());
+    }
+
+    static getGetCurrentUserUseCase(): GetCurrentUserUseCase {
+        return new GetCurrentUserUseCase(this.getUserRepository());
     }
 
     // Medicine use cases
