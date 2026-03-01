@@ -1,2 +1,0 @@
-export { ServiceLocator } from './ServiceLocator';
-
