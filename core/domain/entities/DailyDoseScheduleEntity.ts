@@ -11,9 +11,14 @@ export class Dose {
         readonly userId: string,
         readonly medicineId: string,
         readonly scheduledTime: Date,
-        readonly doseStatus: DoseStatus = DoseStatus.PENDING,
-        readonly takenAt: Date | null = null
+        public doseStatus: DoseStatus = DoseStatus.PENDING,
+        public takenAt: Date | null = null
     ) { }
+
+    markAsTaken(): void {
+        this.doseStatus = DoseStatus.TAKEN;
+        this.takenAt = new Date();
+    }
 
     toFirestoreMap(): Record<string, any> {
         return {

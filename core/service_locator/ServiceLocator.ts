@@ -9,6 +9,7 @@ import { DisableMedicineUseCase } from '@domain/usecases/DisableMedicineUseCase'
 import { EditMedicineUseCase } from '@domain/usecases/EditMedicineUseCase';
 import { FetchActiveMedicinesUseCase } from '@domain/usecases/FetchActiveMedicinesUseCase';
 import { GetCurrentUserUseCase } from '@domain/usecases/GetCurrentUserUseCase';
+import { MarkDoseAsTakenUseCase } from '@domain/usecases/MarkDoseAsTakenUseCase';
 import { SignInUseCase } from '@domain/usecases/SignInUseCase';
 import { SignOutUseCase } from '@domain/usecases/SignOutUseCase';
 import { SignUpUseCase } from '@domain/usecases/SignUpUseCase';
@@ -90,5 +91,9 @@ export class ServiceLocator {
 
     static getWatchActiveMedicinesUseCase(): WatchActiveMedicinesUseCase {
         return new WatchActiveMedicinesUseCase(this.getMedicineRepository());
+    }
+
+    static getMarkDoseAsTakenUseCase(): MarkDoseAsTakenUseCase {
+        return new MarkDoseAsTakenUseCase(this.getDailyDoseScheduleRepository());
     }
 }

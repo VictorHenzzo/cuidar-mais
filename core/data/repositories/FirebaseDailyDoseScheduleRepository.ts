@@ -153,4 +153,40 @@ export class FirebaseDailyDoseScheduleRepository implements IDailyDoseScheduleRe
             return () => { };
         }
     }
+
+    async markDoseAsTaken(scheduleId: string, medicineId: string, doseId: string): Promise<void> {
+        try {
+            const userId = this.getCurrentUserId();
+            const scheduleSnapshot = await getDocs(
+                query(
+                    collection(this.firestore, this.collectionName),
+                    where('id', '==', scheduleId),
+                    where('userId', '==', userId),
+                    limit(1)
+                )
+            );
+
+            if (scheduleSnapshot.empty) {
+                throw new Error('Schedule not found');
+            }
+
+            const scheduleDoc = scheduleSnapshot.docs[0];
+            const data = scheduleDoc.data();
+            const schedule = DailyDoseScheduleEntity.fromFirestore(data);
+
+            schedule.medicineDoses.forEach((medicineWithDoses) => {
+                if (medicineWithDoses.medicineId === medicineId) {
+                    medicineWithDoses.doses.forEach((dose) => {
+                        if (dose.id === doseId) {
+                            dose.markAsTaken();
+                        }
+                    });
+                }
+            });
+
+            await updateDoc(scheduleDoc.ref, schedule.toFirestoreMap());
+        } catch (error) {
+            throw error instanceof Error ? error : new Error('Failed to mark dose as taken');
+        }
+    }
 }

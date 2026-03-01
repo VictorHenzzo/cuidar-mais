@@ -9,4 +9,6 @@ export interface IDailyDoseScheduleRepository {
         onSuccess: (schedule: DailyDoseScheduleEntity | null) => void,
         onError: (error: Error) => void
     ): () => void;
+
+    markDoseAsTaken(scheduleId: string, medicineId: string, doseId: string): Promise<void>;
 }
