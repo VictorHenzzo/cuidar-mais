@@ -1,8 +1,8 @@
 import { Colors, Typography } from '@/constants/theme';
+import { ImagePickerService } from '@/services/ImagePickerService';
 import { MaterialIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 import React from 'react';
-import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export interface ProfileFormData {
     name: string;
@@ -34,21 +34,17 @@ export default function ProfileForm({
 }: ProfileFormProps) {
 
     const handlePickImage = async () => {
-        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-        if (permissionResult.granted === false) {
-            alert('Permissão necessária para acessar a galeria de fotos!');
-            return;
-        }
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            allowsEditing: true,
-            aspect: [1, 1],
-            quality: 0.8,
-        });
-
-        if (!result.canceled) {
-            onImageChange(result.assets[0].uri);
+        try {
+            const base64Image = await ImagePickerService.pickImageAsBase64();
+            if (base64Image) {
+                onImageChange(base64Image);
+            }
+        } catch (error) {
+            if (error instanceof Error) {
+                Alert.alert('Erro', error.message);
+            } else {
+                Alert.alert('Erro', 'Falha ao selecionar imagem');
+            }
         }
     };
 
