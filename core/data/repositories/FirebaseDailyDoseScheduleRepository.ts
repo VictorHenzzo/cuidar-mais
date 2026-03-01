@@ -36,6 +36,8 @@ export class FirebaseDailyDoseScheduleRepository implements IDailyDoseScheduleRe
     }
 
     private createDosesForMedicine(medicine: MedicineEntity, userId: string, todayStart: Date): Dose[] {
+        const medicineCreatedAt = medicine.createdAt;
+
         return medicine.scheduledTimes
             .map((scheduledTime) => {
                 const todayScheduledTime = new Date(
@@ -57,7 +59,7 @@ export class FirebaseDailyDoseScheduleRepository implements IDailyDoseScheduleRe
                     null
                 );
             })
-            .filter((dose) => dose.scheduledTime.getTime() >= medicine.createdAt.getTime());
+            .filter((dose) => dose.scheduledTime.getTime() >= medicineCreatedAt.getTime());
     }
 
     async createTodayScheduleIfMissing(): Promise<void> {

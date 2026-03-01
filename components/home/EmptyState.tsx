@@ -1,5 +1,5 @@
 import { Colors, Typography } from '@/constants/theme';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 interface EmptyStateProps {
     onAddMedicine?: () => void;
@@ -13,13 +13,6 @@ export default function EmptyState({ onAddMedicine }: EmptyStateProps) {
             </View>
             <Text style={styles.title}>Você está tudo bem hoje!</Text>
             <Text style={styles.subtitle}>Nenhum medicamento agendado</Text>
-            <TouchableOpacity
-                style={styles.button}
-                onPress={onAddMedicine}
-                activeOpacity={0.7}
-            >
-                <Text style={styles.buttonText}>+ Adicionar Medicamento</Text>
-            </TouchableOpacity>
         </View>
     );
 }

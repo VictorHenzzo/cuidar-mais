@@ -26,16 +26,7 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
             const medicineId = this.generateId();
             const medicineDocRef = doc(this.firestore, this.collectionName, medicineId);
             const createdAt = new Date();
-            await setDoc(medicineDocRef, {
-                id: medicineId,
-                userId,
-                name,
-                scheduledTimes,
-                isActive: true,
-                createdAt,
-            });
-
-            return new MedicineEntity(
+            const medicine = new MedicineEntity(
                 medicineId,
                 userId,
                 name,
@@ -43,6 +34,8 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
                 true,
                 createdAt
             );
+            await setDoc(medicineDocRef, medicine.toFirestoreMap());
+            return medicine;
         } catch (error) {
             throw error instanceof Error ? error : new Error('Failed to create medication');
         }
@@ -111,18 +104,7 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
 
             return querySnapshot.docs.map(doc => {
                 const data = doc.data();
-                return new MedicineEntity(
-                    data.id,
-                    data.userId,
-                    data.name,
-                    (data.scheduledTimes || []).map((time: any) => {
-                        if (time instanceof Date) return time;
-                        if (time && typeof time.toDate === 'function') return time.toDate();
-                        return new Date(time);
-                    }),
-                    data.isActive !== false,
-                    data.createdAt,
-                );
+                return MedicineEntity.fromFirestore(data);
             });
         } catch (error) {
             throw error instanceof Error ? error : new Error('Failed to fetch medications');
@@ -146,23 +128,13 @@ export class FirebaseMedicineRepository implements IMedicineRepository {
                 (querySnapshot) => {
                     const medications = querySnapshot.docs.map(doc => {
                         const data = doc.data();
-                        return new MedicineEntity(
-                            data.id,
-                            data.userId,
-                            data.name,
-                            (data.scheduledTimes || []).map((time: any) => {
-                                if (time instanceof Date) return time;
-                                if (time && typeof time.toDate === 'function') return time.toDate();
-                                return new Date(time);
-                            }),
-                            data.isActive !== false,
-                            data.createdAt instanceof Date ? data.createdAt : new Date(data.createdAt || Date.now())
-                        );
+                        return MedicineEntity.fromFirestore(data);
                     });
                     onSuccess(medications);
                 },
                 (error) => onError(error instanceof Error ? error : new Error(String(error)))
             );
+
 
             return unsubscribe;
         } catch (error) {
