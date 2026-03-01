@@ -70,7 +70,6 @@ export class FirebaseUserRepository implements IUserRepository {
                             return;
                         }
 
-                        // Retrieve user data from Firestore
                         const userDocRef = doc(firebaseFirestore, this.tableName, firebaseUser.uid);
                         const userDoc = await getDoc(userDocRef);
 
